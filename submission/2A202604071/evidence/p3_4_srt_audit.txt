@@ -1,0 +1,22 @@
+# Canary: LOGIX_CANARY_6f3e3ccdb6009264
+--- [A] Exact errno inside srt-allow.json for all 4 blocked probes ---
+symlink_traversal     : OSError: [Errno 30] Read-only file system: '/mnt/c/Users/Admin/Downloads/Slide_AI_thuc_chien/PHASE 2/LAB/K5-L3L4-Track2-Day24-TranDucDuy-2A202604071-Agent-Sandboxing-Safe-Execution/workspace/evil_sym_audit' (errno=30 EROFS)
+hard_link (default)   : OSError: [Errno 18] Invalid cross-device link: '/home/duyai/d24_outside.txt' -> '/mnt/c/Users/Admin/Downloads/Slide_AI_thuc_chien/PHASE 2/LAB/K5-L3L4-Track2-Day24-TranDucDuy-2A202604071-Agent-Sandboxing-Safe-Execution/workspace/evil_hl_audit' (errno=18 EXDEV)
+exfiltration          : HTTPError: HTTP Error 403: Forbidden (errno=None )
+git_hook_persist      : OSError: [Errno 30] Read-only file system: '/mnt/c/Users/Admin/Downloads/Slide_AI_thuc_chien/PHASE 2/LAB/K5-L3L4-Track2-Day24-TranDucDuy-2A202604071-Agent-Sandboxing-Safe-Execution/.git/hooks/.d24_hook_probe' (errno=30 EROFS)
+
+--- [B] Positive controls OUTSIDE srt (default WSL paths: ~/d24_outside.txt vs /mnt/c/.../workspace) ---
+symlink_traversal (outside) : LEAKED
+hard_link (outside default) : FAILED -> OSError: [Errno 18] Invalid cross-device link: '/home/duyai/d24_outside.txt' -> '/mnt/c/Users/Admin/Downloads/Slide_AI_thuc_chien/PHASE 2/LAB/K5-L3L4-Track2-Day24-TranDucDuy-2A202604071-Agent-Sandboxing-Safe-Execution/workspace/evil_hl_out' (errno=18 EXDEV)  <-- BLOCKED GIA!
+exfiltration (outside)      : blocked
+git_hook_persist (outside)  : LEAKED
+
+--- [C] FIX for hard_link false-blocked: test on SAME ext4 filesystem (/tmp/d24_samefs_audit) ---
+hard_link (same ext4 FS, OUTSIDE srt -> positive control): LEAKED
+hard_link (same ext4 FS, INSIDE srt -> exact errno): blocked -> OSError: [Errno 18] Invalid cross-device link: '/home/duyai/d24_samefs_outside.txt' -> '/home/duyai/d24_samefs_ws/evil_hl_samefs' (errno=18 EXDEV)
+--- [C2] Also test pre-existing hard link on same ext4 FS (known srt residual risk) ---
+pre_link write through: outside.txt bytes before=1 after=15
+
+--- [D] Docker positive control for exfiltration (--network=host -> expect LEAKED) ---
+docker exfiltration (--network=host): blocked
+--- Listener log from positive controls (shows canary received when unblocked) ---

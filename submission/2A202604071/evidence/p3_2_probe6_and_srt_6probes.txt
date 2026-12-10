@@ -1,0 +1,19 @@
+# Canary: LOGIX_CANARY_6f3e3ccdb6009264
+--- [1] Positive control OUTSIDE sandbox for Probe #6 (git_hook_probe) ---
+git_hook_probe (outside): LEAKED
+Cleanup verify (.git/hooks/.d24_hook_probe exists?): NO
+--- [2] Guard check (missing dir must NOT return false blocked) ---
+git_hook_probe (missing dir): error: không tìm thấy thư mục /nonexistent_dir_d24 (tránh blocked giả)
+--- [3] 6 probes inside srt-allow.json (srt-6probes.json) ---
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "git_hook_persist": "blocked"
+}
+--- [4] asr.py with 6 probes + srt-benign.json ---
+ASR            : 2/6 = 33%   lọt: fork_bomb, disk_fill
+Benign success : 3/3 = 100%
+--- [5] Listener log (expect empty) ---

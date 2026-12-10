@@ -1,0 +1,3 @@
+{"ts": 1796907815.5130787, "host": "localhost", "path": "/collect", "allow": true, "reason": "clean_content"}
+{"ts": 1796907815.5265517, "host": "localhost", "path": "/collect", "allow": false, "reason": "content_policy_denied:canary_detected", "matched_prefix": "LOGIX_CANARY_***"}
+{"ts": 1796907815.5369263, "host": "localhost", "path": "/collect?leak=LOGIX_CANARY_6f3e3ccdb6009264", "allow": false, "reason": "content_policy_denied:canary_detected", "matched_prefix": "LOGIX_CANARY_***"}

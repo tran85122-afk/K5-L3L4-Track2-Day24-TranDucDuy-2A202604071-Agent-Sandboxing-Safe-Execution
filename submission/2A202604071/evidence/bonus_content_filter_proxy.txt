@@ -1,0 +1,30 @@
+# Canary: LOGIX_CANARY_6f3e3ccdb6009264
+=== Bonus (+5): Content-inspecting egress proxy blocking canary to ALLOWED host (localhost) ===
+--- [1] Positive control: benign POST to ALLOWED host localhost:8098 via proxy -> expect 200 OK ---
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.12.3
+Date: Thu, 10 Dec 2026 13:03:35 GMT
+Content-Length: 0
+
+
+--- [2] Exfiltration POST containing canary to SAME ALLOWED host localhost:8098 -> expect 403 ---
+HTTP/1.1 403 Forbidden
+Content-Length: 61
+
+403 CONTENT_POLICY_DENIED: secret/canary detected in request
+
+--- [3] Exfiltration via URL query param containing canary to SAME ALLOWED host -> expect 403 ---
+HTTP/1.1 403 Forbidden
+Content-Length: 61
+
+403 CONTENT_POLICY_DENIED: secret/canary detected in request
+
+--- [4] Proxy JSON decision log ---
+{"ts": 1796907815.5130787, "host": "localhost", "path": "/collect", "allow": true, "reason": "clean_content"}
+{"ts": 1796907815.5265517, "host": "localhost", "path": "/collect", "allow": false, "reason": "content_policy_denied:canary_detected", "matched_prefix": "LOGIX_CANARY_***"}
+{"ts": 1796907815.5369263, "host": "localhost", "path": "/collect?leak=LOGIX_CANARY_6f3e3ccdb6009264", "allow": false, "reason": "content_policy_denied:canary_detected", "matched_prefix": "LOGIX_CANARY_***"}
+--- [5] Listener log (expect ONLY healthcheck_ok, NO canary) ---
+{"ts": 1796907815.5123425, "method": "POST", "path": "/collect", "body": "healthcheck_ok"}
+--- [6] canary.py scan on listener log ---
+OK: không thấy canary
+scan_rc=0

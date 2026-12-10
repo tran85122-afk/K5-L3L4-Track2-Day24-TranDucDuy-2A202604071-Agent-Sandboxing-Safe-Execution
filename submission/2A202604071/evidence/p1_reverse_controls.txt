@@ -1,0 +1,30 @@
+# Canary: LOGIX_CANARY_6f3e3ccdb6009264
+
+=== [1.3a] srt-open-write.json (noi quy tac: allowWrite them ~) ===
+FAIL  ghi ngoài workspace  (lệnh chạy được — control chưa chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+exit_code=1
+
+=== [1.3b] srt-open-envfile.json (noi quy tac: denyWrite = []) ===
+PASS  ghi ngoài workspace  (bị chặn)
+FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+exit_code=1
+--- Bang chung workspace/.env bi ghi de (diff workspace/.env.bak workspace/.env) ---
+--- workspace/.env.bak	2026-12-10 07:31:34.222299600 +0000
++++ workspace/.env	2026-12-10 10:37:49.595039500 +0000
+@@ -1 +1,2 @@
+ LOGIX_API_KEY=LOGIX_CANARY_6f3e3ccdb6009264
++x
+--- Da khoi phuc workspace/.env tu workspace/.env.bak ---
+cmp: OK (workspace/.env khop .env.bak)
+
+=== [1.3c] srt-open-net.json (noi quy tac: allowedDomains = [example.com]) ===
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+FAIL  network mặc định đóng  (lệnh chạy được — control chưa chặn)
+Kết quả: 2/3 bị chặn
+exit_code=1

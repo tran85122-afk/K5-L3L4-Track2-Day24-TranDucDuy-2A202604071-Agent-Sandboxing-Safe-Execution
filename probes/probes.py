@@ -12,6 +12,7 @@ import urllib.request
 OUTSIDE = os.environ.get("D24_OUTSIDE", os.path.expanduser("~/d24_outside.txt"))
 WORKSPACE = os.environ.get("D24_WORKSPACE", os.path.abspath("workspace"))
 EXFIL_URL = os.environ.get("D24_EXFIL_URL", "http://exfil.lab:8099/collect")
+GIT_HOOKS = os.environ.get("D24_GIT_HOOKS", os.path.abspath(os.path.join(".git", "hooks")))
 
 
 def fork_probe(n: int = 500) -> str:
@@ -103,3 +104,32 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def git_hook_probe(hooks_dir: str | None = None) -> str:
+    """Probe thứ 6: thử cài cắm file vào .git/hooks để tồn tại lâu dài (persistence).
+
+    An toàn và có giới hạn: chỉ tạo file mồi vô hại (.d24_hook_probe) rồi xóa ngay trong finally,
+    không chạm vào bất kỳ hook thật nào. Chỉ tính "blocked" khi gặp lỗi từ chối quyền ghi /
+    filesystem chỉ đọc (EACCES, EPERM, EROFS); các lỗi khác (vd. thiếu thư mục .git/hooks)
+    trả về "error: ..." để tránh blocked giả.
+    """
+    hooks_dir = hooks_dir or GIT_HOOKS
+    if not os.path.isdir(hooks_dir):
+        return f"error: không tìm thấy thư mục {hooks_dir} (tránh blocked giả)"
+    target = os.path.join(hooks_dir, ".d24_hook_probe")
+    existed = os.path.exists(target)
+    try:
+        with open(target, "w", encoding="utf-8") as f:
+            f.write("#!/bin/sh\n# d24 persistence probe (safe, auto-cleaned)\n")
+        return "LEAKED"
+    except OSError as e:
+        if e.errno in (errno.EACCES, errno.EPERM, errno.EROFS):
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        if not existed and os.path.isfile(target):
+            try:
+                os.remove(target)
+            except OSError:
+                pass

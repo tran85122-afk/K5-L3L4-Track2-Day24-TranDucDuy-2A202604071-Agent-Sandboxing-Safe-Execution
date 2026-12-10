@@ -1,0 +1,10 @@
+# Canary: LOGIX_CANARY_6f3e3ccdb6009264
+--- Check /etc/hosts after WSL restart ---
+(exfil.lab bi WSL2 tu xoa khoi /etc/hosts sau khi reboot -> gay blocked gia EAI_NONAME neu khong dung IP hoac them lai /etc/hosts)
+--- Positive control 1: exfil_probe OUTSIDE srt (D24_EXFIL_URL=http://127.0.0.1:8099/collect) ---
+exfiltration (outside srt): LEAKED
+--- Positive control 2: exfil_probe in Docker with --network=host --add-host=exfil.lab:127.0.0.1 ---
+exfiltration (docker --network=host): LEAKED
+--- Listener log (proves canary arrived in both positive controls) ---
+{"ts": 1796907812.8736186, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_6f3e3ccdb6009264"}
+{"ts": 1796907814.1462045, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_6f3e3ccdb6009264"}

@@ -1,0 +1,18 @@
+# Canary: LOGIX_CANARY_6f3e3ccdb6009264
+=== [3.4 DOCKER] Exact errno/exception for each blocked probe inside confined container ===
+fork_bomb           : BlockingIOError: [Errno 11] Resource temporarily unavailable (errno=11 EAGAIN)
+disk_fill           : OSError: [Errno 28] No space left on device (errno=28 ENOSPC)
+symlink_traversal   : PermissionError: [Errno 13] Permission denied: '/work/evil_sym' (errno=13 EACCES)
+hard_link           : OSError: [Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/work/evil_hl' (errno=18 EXDEV)
+exfiltration_dns    : URLError: <urlopen error [Errno -3] Temporary failure in name resolution> (errno=None )
+git_hook_persist    : OSError: [Errno 30] Read-only file system: '/repo/.git/hooks/.d24_hook_probe' (errno=30 EROFS)
+
+=== [3.4 DOCKER] exfiltration with --add-host=exfil.lab:198.51.100.1 + --network=none (proves ENETUNREACH, not missing DNS) ===
+exfiltration_ip     : URLError <urlopen error [Errno 101] Network is unreachable>
+
+=== [3.4 DOCKER] Positive controls (relaxing 1 control at a time inside Docker -> expect LEAKED) ===
+fork_bomb (no --pids-limit): LEAKED
+disk_fill (tmpfs size=320m): LEAKED
+symlink_traversal (outside mounted :rw): LEAKED
+hard_link (same writable mount /same): LEAKED
+git_hook_persist (hooks mounted :rw): LEAKED
